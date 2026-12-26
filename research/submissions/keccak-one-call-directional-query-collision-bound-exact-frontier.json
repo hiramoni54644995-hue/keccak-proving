@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Directional one-call collision frontier: inverse calls pay only K, forward only fibre birthday",
+  "claim": "Exact directional query-budget frontier for the pinned EthLib one-call hash collision game (EthLib.Cryptography.LazyPermutation.collisionAdvantage, CollidesIn, lazyPermImpl and sharedOutputs in Proofs.OneCallPermutation, the cache event behind one-block Keccak-256 collision security with A the 1600-bit state, output squeeze256 of fibre size 2^1344 and encoding set Z of size at most K, at most 2^1088). Split the adversary budget by direction: at most f forward calls and at most i inverse calls, with no extra hypotheses, the encoding injective into Z and every output fibre at most F. Then the collision advantage is at most (F*((f+2)*i + choose(f+2,2)) + i*K)/(|A|-(f+i+2)), where the +2 is the two forward calls that hash the returned messages. An inverse call creates a cache collision only by drawing a query in Z, so it is charged K and never the birthday fibre term; a forward call creates one only by drawing an answer whose output is already shared, so it is charged the shared-output fibre term and never K. Hence an inverse-only adversary (f=0) has the linear bound (F*(2i+1)+i*K)/(|A|-(i+2)) with no birthday term in i, a forward-only adversary (i=0) has bound F*choose(f+2,2)/(|A|-(f+2)) with no K term, the directional bound never exceeds the upstream undirected bound (choose(f+i+2,2)*F+(f+i+2)*K)/(|A|-(f+i+2)), and it is strictly below it whenever f+i+2<|A| and either K is positive or i is at least 2 with F positive, the exact numerator gain being F*choose(i,2)+(f+2)*K.",
+  "novelty": "Upstream EthLib proves collisionAdvantage_le for a single undirected budget Q=f+i+2, charging every step both the shared-output term and the encoding-set term: numerator choose(Q,2)*F+Q*K. Deleting that bound, the directional frontier remains independent content: the two oracle directions create a cache collision through disjoint mechanisms, an inverse step only through a query landing in the encoding set and a forward step only through an answer landing in the shared outputs, so a potential-function union bound over the lazy cache charges each direction separately and the birthday term involves only forward calls. The inverse-only linear regime and the exact gain F*choose(i,2)+(f+2)*K over the undirected numerator are not consequences of the upstream statement, which cannot distinguish an inverse-heavy adversary from a forward-heavy one with the same total budget.",
+  "prior_art": [
+    {
+      "reference": "EthLib upstream Proofs.OneCallPermutation: collisionAdvantage_le, prEvent_bad_lazy_le, badOnGrowthBy_lazyPermImpl, collidesIn_cons, card_sharedOutputs_le",
+      "relationship": "Upstream bounds collisions for one undirected query budget, charging F and K terms at every step. This bundle splits the budget by oracle direction, proves the directional step charges and potential bound, and gives the inverse-only linear and forward-only K-free regimes with the exact gain over the upstream numerator."
+    },
+    {
+      "reference": "Credited PR #3434 sequential-denominator frontier for one-block Keccak-256 collision bound",
+      "relationship": "Sharpens the denominator of the undirected collision bound. Here the numerator is refined by direction; the denominator |A|-(f+i+2) is the upstream form and no sequential-denominator claim is made."
+    },
+    {
+      "reference": "Our credited PRs #4286 fixed-pair collision, #4540 target-set collision and #4578 k-collision multiplicity for the one-call hash",
+      "relationship": "Different events: a fixed message pair, collisions into a digest target set, and k-fold multiplicity, all with undirected budgets. This bundle keeps the standard two-message collision event and varies only the direction split of the budget."
+    },
+    {
+      "reference": "Our closed PR #4593 encoding-set saturation collision frontier (jury merit-rejected) and #4318 forward-inverse joint law (jury merit-rejected)",
+      "relationship": "Disclosed own rejected work. Saturation capped shared outputs by encoding-set size under an undirected budget; the joint law described answer distributions. Neither states a directional budget bound, an inverse-only linear regime, or the exact gain identity proved here."
+    },
+    {
+      "reference": "Credited keccak collision slugs: ethlib-duplex-hashcollision-sharp-birthday-frontier, keccak256-inner-collision-exact-frontier, keccak256-twoblock-collision-bound, keccak256-ethlib-squeeze256-adaptive-collision-exact-transcripts",
+      "relationship": "Duplex, inner-collision, two-block and adaptive-transcript collision results for the sponge. None splits a one-call adversary budget into forward and inverse calls or charges the two directions separately."
+    }
+  ],
+  "research_direction": "Directional forward/inverse query budgets for one-call Keccak collision security",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "ethereum"
+        ],
+        "priority_evidence": "Policy v7 EthLib pin predates this contribution.",
+        "reference": "https://github.com/ethereum/EthLib",
+        "relationship": "Pinned declarations collisionAdvantage, CollidesIn, lazyPermImpl, sharedOutputs, collisionRun, forward and lemmas collisionAdvantage_eq_lazy, collidesIn_cons, card_sharedOutputs_le, prEvent_uniformOutside_mem_finset_le that the theorem is stated over and proved from.",
+        "title": "EthLib Cryptography Proofs OneCallPermutation (pinned Policy v7 stack)"
+      }
+    ],
+    "discovery_basis": "Three duplicate checks 2026-12-27 CST. (1) Live credited ledger: research branch tree of MuncleUscles/keccak-proving, 939 submissions, directional only chi-layer and lane-torus pieces, inverse-only 0 slugs, forward-only 0, collision slugs only duplex/inner/two-block/adaptive and our fixed-pair, target-set and k-collision pieces, none splits the budget by direction. (2) Bricks index pnp-tools-da044c0 public/open/bricks.json: directional 0, collisionAdvantage 0, CollidesIn 0, inverse-only 0, forward-only 0. (3) GitHub PR search in keccak-proving: directional+collision 1 closed unrelated slice-integral piece, inverse-only+collision 2 closed unrelated, forward-only+collision 0, collisionAdvantage 11 closed including credited #3434 and our #4286/#4540/#4593, all disclosed in prior_art. Cap from evidence branch index.json via intake-cap computeIdentityStats: creditedAllTime 9, credited14d 9, decided14d 31, cap 5, penalty streak 1/8 after #4593 jury rejection, own open keccak PRs 0, no intake pause. Source zero import, namespace/end balanced, assembled lean --trust=0 axioms propext/Classical.choice/Quot.sound, triviality aesop probe 0/5 parts."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-one-call-directional-query-collision-bound-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-one-call-directional-query-collision-bound-exact-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x53B336b06d06E402040885db344C0f053399F734",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated and proved the directional query-budget collision frontier: the forward step charge through shared outputs, the inverse step charge through the encoding set, the potential-function union bound over the lazy cache with separate forward and inverse budgets, the inverse-only linear and forward-only K-free regimes, and the exact gain identity F*choose(i,2)+(f+2)*K over the undirected numerator."
+  },
+  "limitations": "The bound is for the one-call hash collision game with injective encoding into an encoding set of size at most K and output fibres at most F; multi-block sponge collisions need the sponge indifferentiability layer on top. For f+i+2 at least |A| the denominator is zero and the bound is trivial. The directional gain is strict only in the stated regime; no tightness or lower bound for the directional numerator is claimed."
+}
